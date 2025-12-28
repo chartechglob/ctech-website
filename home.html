@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CHARTECH GLOBAL | IT Support</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <img src="mylogo.png" alt="Chartech Logo">
+    <span>CHARTECH GLOBAL</span>
+  </div>
+
+  <nav>
+    <ul class="nav-menu">
+      <li>
+        <a href="#">Home</a>
+        <ul class="dropdown">
+          <li><a href="#home">Overview</a></li>
+          <li><a href="#projects">Our Jobs</a></li>
+        </ul>
+      </li>
+
+      <li>
+        <a href="#">About</a>
+        <ul class="dropdown">
+          <li><a href="#about">Who We Are</a></li>
+        </ul>
+      </li>
+
+      <li>
+        <a href="#">Services</a>
+        <ul class="dropdown">
+          <li><a href="#services" data-service="IT Consultancy" class="service-link">IT Consultancy</a></li>
+          <li><a href="#services" data-service="Networking Services" class="service-link">Networking Services</a></li>
+          <li><a href="#services" data-service="Point of Sale Software" class="service-link">Point of Sale Software</a></li>
+          <li><a href="#services" data-service="ERP Enterprise Software" class="service-link">ERP Enterprise Software</a></li>
+          <li><a href="#services" data-service="CCTV Installation" class="service-link">CCTV Installation</a></li>
+          <li><a href="#services" data-service="Quality Laptops &amp; Desktops (UK - used)" class="service-link">Quality Laptops &amp; Desktops (UK - used)</a></li>
+          <li><a href="#services" data-service="POS Machines" class="service-link">POS Machines</a></li>
+          <li><a href="#services" data-service="Password Recovery" class="service-link">Password Recovery</a></li>
+          <li><a href="#services" data-service="IT Support" class="service-link">IT Support</a></li> 
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <h1>Professional IT Support & Smart Technology</h1>
+  <p>Secure • Reliable • Scalable Technology Solutions</p>
+</section>
+
+<!-- GALLERY -->
+<section id="projects" class="gallery-section">
+  <h2>Our Projects</h2>
+  <div class="gallery-grid">
+    <figure class="gallery-item"><img src="image1.jpeg" alt="Project 1"></figure>
+    <figure class="gallery-item"><img src="image2.jpeg" alt="Project 2"></figure>
+    <figure class="gallery-item"><img src="image3.jpeg" alt="Project 3"></figure>
+    <figure class="gallery-item"><img src="image4.jpeg" alt="Project 4"></figure>
+    <figure class="gallery-item"><img src="image5.jpeg" alt="Project 5"></figure>
+    <figure class="gallery-item"><img src="image6.jpeg" alt="Project 6"></figure>
+  </div>
+  <!-- Add & Delete actions (icon buttons with dropdowns) -->
+  <div class="gallery-actions">
+    <div class="action" id="actionAdd">
+      <button class="action-btn" aria-haspopup="true" aria-expanded="false" aria-label="Add"> <i class="fas fa-plus"></i> </button>
+      <ul class="action-menu" role="menu" aria-hidden="true">
+        <li role="menuitem"><button id="menuAddImage" type="button">Add image</button></li>
+      </ul>
+    </div>
+
+    <div class="action" id="actionDelete">
+      <button class="action-btn" aria-haspopup="true" aria-expanded="false" aria-label="Delete"> <i class="fas fa-minus"></i> </button>
+      <ul class="action-menu" role="menu" aria-hidden="true">
+        <li role="menuitem"><button id="menuEnableDelete" type="button">Enable delete mode</button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery modal (lightbox) -->
+<div class="gallery-modal" id="galleryModal" aria-hidden="true">
+  <button class="modal-close" aria-label="Close">&times;</button>
+  <button class="modal-prev" aria-label="Previous">&#10094;</button>
+  <img id="galleryModalImg" src="" alt="">
+  <button class="modal-next" aria-label="Next">&#10095;</button>
+</div>
+
+<!-- Password modal for adding images -->
+<div class="pw-modal" id="pwModal" aria-hidden="true">
+  <div class="pw-box">
+    <button class="modal-close pw-close" aria-label="Close">&times;</button>
+    <h3>Enter password to add images</h3>
+    <input type="password" id="addPw" placeholder="Password">
+    <div class="pw-actions">
+      <button id="pwSubmit" class="btn-send">Submit</button>
+    </div>
+    <p id="pwStatus" class="form-status" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- Hidden file input used when password is validated -->
+<input type="file" id="imageUploader" accept="image/*" multiple style="display:none;">
+
+<script>
+  (function () {
+    const galleryGrid = document.querySelector('.gallery-grid');
+    const gallerySection = document.querySelector('.gallery-section');
+    const modal = document.getElementById('galleryModal');
+    const modalImg = document.getElementById('galleryModalImg');
+    const btnClose = modal.querySelector('.modal-close');
+    const btnPrev = modal.querySelector('.modal-prev');
+    const btnNext = modal.querySelector('.modal-next');
+
+    function getItems() { return Array.from(document.querySelectorAll('.gallery-item img')); }
+    let current = 0;
+    let deleteMode = false;
+    let pendingAction = null; // 'add' | 'delete' | null
+
+    function openAt(index) {
+      const items = getItems();
+      if (!items.length) return;
+      current = index % items.length;
+      modalImg.src = items[current].src;
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.add('show');
+      btnNext.focus();
+    }
+
+    function close() {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      modalImg.src = '';
+    }
+
+    function prev() {
+      const items = getItems();
+      current = (current - 1 + items.length) % items.length;
+      modalImg.src = items[current].src;
+    }
+
+    function next() {
+      const items = getItems();
+      current = (current + 1) % items.length;
+      modalImg.src = items[current].src;
+    }
+
+    // Delegated click handler for gallery items (supports normal open + delete overlay click)
+    galleryGrid.addEventListener('click', (e) => {
+      const del = e.target.closest('.delete-overlay');
+      if (del) {
+        e.stopPropagation();
+        const fig = del.closest('.gallery-item');
+        if (fig) {
+          deleteImage(fig.querySelector('img').src, fig);
+        }
+        return;
+      }
+
+      const img = e.target.closest('.gallery-item img');
+      if (!img) return;
+      if (deleteMode) {
+        // in delete mode clicking image deletes it
+        const fig = img.closest('.gallery-item');
+        deleteImage(img.src, fig);
+        return;
+      }
+      const items = getItems();
+      const index = items.indexOf(img);
+      if (index !== -1) openAt(index);
+    });
+
+    btnClose.addEventListener('click', close);
+    btnPrev.addEventListener('click', prev);
+    btnNext.addEventListener('click', next);
+
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('show')) {
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') prev();
+        if (e.key === 'ArrowRight') next();
+      }
+    });
+
+    // Persistence via localStorage
+    const STORAGE_KEY = 'galleryImages';
+    const DELETED_KEY = 'galleryDeleted';
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function setSaved(arr) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {} }
+
+    function getDeleted() { try { return JSON.parse(localStorage.getItem(DELETED_KEY) || '[]'); } catch { return []; } }
+    function setDeleted(arr) { try { localStorage.setItem(DELETED_KEY, JSON.stringify(arr)); } catch (e) {} }
+
+    function loadSavedImages() {
+      // remove any static images that were deleted
+      const deleted = getDeleted();
+      document.querySelectorAll('.gallery-item img').forEach(img => {
+        if (deleted.includes(img.src)) img.closest('.gallery-item')?.remove();
+      });
+
+      // load user-added images
+      getSaved().forEach(src => appendImage(src));
+    }
+
+    function saveImage(src) {
+      try {
+        const data = getSaved();
+        data.push(src);
+        setSaved(data);
+      } catch (err) { /* ignore */ }
+    }
+
+    function removeSavedImage(src) {
+      const data = getSaved().filter(s => s !== src);
+      setSaved(data);
+    }
+
+    function markDeleted(src) {
+      const d = getDeleted();
+      if (!d.includes(src)) { d.push(src); setDeleted(d); }
+    }
+
+    function appendImage(src) {
+      const fig = document.createElement('figure');
+      fig.className = 'gallery-item';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = 'Project';
+      fig.appendChild(img);
+
+      // delete overlay
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-overlay';
+      delBtn.title = 'Delete image';
+      delBtn.type = 'button';
+      delBtn.innerText = '−';
+      // event delegated on galleryGrid, but keep for direct clicks
+      delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteImage(src, fig); });
+      fig.appendChild(delBtn);
+
+      galleryGrid.appendChild(fig);
+    }
+
+    function deleteImage(src, fig) {
+      if (!fig) return;
+      // confirm deletion
+      if (!confirm('Delete this image?')) return;
+      // remove from DOM
+      fig.remove();
+      // if a data url (user-added) remove from saved list, otherwise mark as deleted
+      if (src.startsWith('data:')) {
+        removeSavedImage(src);
+      } else {
+        markDeleted(src);
+      }
+    }
+
+    loadSavedImages();
+
+    // Add/Delete image flow (password protected) — triggered from action menus
+    const actionAdd = document.getElementById('actionAdd');
+    const actionDelete = document.getElementById('actionDelete');
+    const menuAddImage = document.getElementById('menuAddImage');
+    const menuEnableDelete = document.getElementById('menuEnableDelete');
+    const pwModal = document.getElementById('pwModal');
+    const pwClose = document.querySelector('.pw-close');
+    const pwSubmit = document.getElementById('pwSubmit');
+    const addPw = document.getElementById('addPw');
+    const pwStatus = document.getElementById('pwStatus');
+    const imageUploader = document.getElementById('imageUploader');
+
+    const ADMIN_PASSWORD = 'admin123'; // change as needed — client-side only
+
+    // menu clicks open password prompt for the chosen action
+    menuAddImage.addEventListener('click', (e) => { e.stopPropagation(); pendingAction = 'add'; pwModal.classList.add('show'); pwModal.setAttribute('aria-hidden', 'false'); addPw.focus(); });
+    menuEnableDelete.addEventListener('click', (e) => { e.stopPropagation(); if (deleteMode) { exitDeleteMode(); } else { pendingAction = 'delete'; pwModal.classList.add('show'); pwModal.setAttribute('aria-hidden', 'false'); addPw.focus(); } });
+
+    pwClose.addEventListener('click', () => { pwModal.classList.remove('show'); pwModal.setAttribute('aria-hidden', 'true'); pwStatus.textContent = ''; addPw.value = ''; pendingAction = null; });
+
+    pwSubmit.addEventListener('click', () => {
+      if (addPw.value === ADMIN_PASSWORD) {
+        if (pendingAction === 'add') {
+          pwStatus.textContent = 'Password accepted. Please choose images.';
+          pwStatus.style.color = '#007700';
+          pwModal.classList.remove('show'); pwModal.setAttribute('aria-hidden', 'true'); addPw.value = '';
+          imageUploader.click();
+        } else if (pendingAction === 'delete') {
+          pwStatus.textContent = 'Password accepted. Delete mode enabled.';
+          pwStatus.style.color = '#007700';
+          pwModal.classList.remove('show'); pwModal.setAttribute('aria-hidden', 'true'); addPw.value = '';
+          enterDeleteMode();
+        }
+        pendingAction = null;
+      } else {
+        pwStatus.textContent = 'Incorrect password.';
+        pwStatus.style.color = 'crimson';
+      }
+    });
+
+    // helper to focus and update delete-mode button state
+    function enterDeleteMode() {
+      deleteMode = true;
+      gallerySection.classList.add('delete-mode');
+      const btn = actionDelete.querySelector('.action-btn'); if (btn) btn.classList.add('active');
+      const btnFocus = actionDelete.querySelector('.action-btn'); if (btnFocus) btnFocus.focus();
+    }
+
+    function exitDeleteMode() {
+      deleteMode = false;
+      gallerySection.classList.remove('delete-mode');
+      const btn = actionDelete.querySelector('.action-btn'); if (btn) btn.classList.remove('active');
+    }
+
+    imageUploader.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const src = evt.target.result;
+          appendImage(src);
+          saveImage(src);
+        };
+        reader.readAsDataURL(file);
+      });
+      imageUploader.value = '';
+    });
+
+    function enterDeleteMode() {
+      deleteMode = true;
+      gallerySection.classList.add('delete-mode');
+      // visually indicate delete button active
+      deleteBtn.classList.add('active');
+      // focus the delete button for accessibility
+      deleteBtn.focus();
+    }
+
+    function exitDeleteMode() {
+      deleteMode = false;
+      gallerySection.classList.remove('delete-mode');
+      deleteBtn.classList.remove('active');
+    }
+
+    // Allow Esc to exit delete mode
+    document.addEventListener('keydown', (e) => {
+      if (deleteMode && e.key === 'Escape') exitDeleteMode();
+    });
+
+    // Make action menus toggle on click as well (useful for touch)
+    document.querySelectorAll('.action .action-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const parent = btn.closest('.action');
+        const menu = parent.querySelector('.action-menu');
+        const isOpen = parent.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+          menu.style.opacity = '1';
+          menu.style.transform = 'translateY(0)';
+          menu.style.pointerEvents = 'auto';
+        } else {
+          menu.style.opacity = '';
+          menu.style.transform = '';
+          menu.style.pointerEvents = '';
+        }
+      });
+    });
+
+    // Close any open menus when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.action')) {
+        document.querySelectorAll('.action.open').forEach(a => {
+          a.classList.remove('open');
+          const btn = a.querySelector('.action-btn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+          const menu = a.querySelector('.action-menu'); if (menu) {
+            menu.style.opacity = '';
+            menu.style.transform = '';
+            menu.style.pointerEvents = '';
+          }
+        });
+      }
+    });
+  })();
+</script>
+
+<!-- ABOUT -->
+<section id="about" class="content">
+  <h2>About CTech Global</h2>
+
+  <p class="lead">The mind behind CTech. Creating the next generation of a tech-driven ecosystem. We design smart CCTV surveillance solutions, provide retail and ERP systems for seamless business management, develop advanced door-lock technologies, and source high-quality laptops, desktops, and POS machines for our clients. Our mission is to grow, innovate, and lead in the world of technology.</p>
+
+  <p>CTech Global is a forward-thinking IT consultancy delivering smart, secure, and scalable technology solutions for modern businesses. We help organizations design, implement, and manage reliable IT systems that improve efficiency, security, and growth. Our approach combines deep technical expertise with practical business understanding, ensuring every solution we deliver is aligned with our clients’ goals.</p>
+
+  <h3>What We Do</h3>
+  <p>At CTech Global, we provide end-to-end IT consultancy services, from planning and deployment to ongoing support and optimization.</p>
+
+  <h4>Our Core Services</h4>
+  <ul class="core-services">
+    <li><strong>IT Consultancy &amp; Strategy</strong> - Expert guidance to help businesses make the right technology decisions.</li>
+    <li><strong>CCTV &amp; Smart Surveillance Systems</strong> - Professional installation of secure, scalable surveillance solutions.</li>
+    <li><strong>POS &amp; Retail Technology Solutions</strong> - POS systems, reconciliation tools, and retail management solutions.</li>
+    <li><strong>ERP &amp; Business Management Systems</strong> - Custom and off-the-shelf ERP solutions for automation and control.</li>
+    <li><strong>Network &amp; Infrastructure Setup</strong> - Reliable networking, servers, and system configurations.</li>
+    <li><strong>Hardware Supply &amp; Installation</strong> - Laptops, desktops, POS machines, and IT accessories.</li>
+    <li><strong>Technical Support &amp; Maintenance</strong> - Ongoing support to keep systems running smoothly and securely.</li>
+  </ul>
+
+  <h4>Why Choose CTech Global</h4>
+  <ul class="reasons">
+    <li>Professional and reliable service delivery</li>
+    <li>Business-focused technology solutions</li>
+    <li>Scalable systems that grow with your business</li>
+    <li>Strong focus on security and performance</li>
+    <li>Dedicated technical support</li>
+  </ul>
+
+  <h4>Our Mission</h4>
+  <p>To empower businesses with innovative, secure, and efficient technology solutions that drive productivity and long-term success.</p>
+
+  <h4>Our Vision</h4>
+  <p>To become a trusted technology partner and a leading IT consultancy delivering impactful digital solutions across industries.</p>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="content gray">
+  <h2>Our Services</h2>
+
+  <div class="service-grid">
+    <div class="service-box" data-service="IT Consultancy" tabindex="0" role="button">
+      <i class="fas fa-user-tie"></i>
+      <h3>IT Consultancy</h3>
+    </div>
+
+    <div class="service-box" data-service="Networking Services" tabindex="0" role="button">
+      <i class="fas fa-network-wired"></i>
+      <h3>Networking Services</h3>
+    </div>
+
+    <div class="service-box" data-service="Point of Sale Software" tabindex="0" role="button">
+      <i class="fas fa-laptop-code"></i>
+      <h3>Point of Sale Software</h3>
+    </div>
+
+    <div class="service-box" data-service="ERP Enterprise Software" tabindex="0" role="button">
+      <i class="fas fa-cogs"></i>
+      <h3>ERP Enterprise Software</h3>
+    </div>
+
+    <div class="service-box" data-service="CCTV Installation" tabindex="0" role="button">
+      <i class="fas fa-video"></i>
+      <h3>CCTV Installation</h3>
+    </div>
+
+    <div class="service-box" data-service="Quality Laptops &amp; Desktops" tabindex="0" role="button">
+      <i class="fas fa-laptop"></i>
+      <h3>Quality Laptops &amp; Desktops</h3>
+    </div>
+
+    <div class="service-box" data-service="POS Machines" tabindex="0" role="button">
+      <i class="fas fa-cash-register"></i>
+      <h3>POS Machines</h3>
+    </div>
+
+    <div class="service-box" data-service="Password Recovery" tabindex="0" role="button">
+      <i class="fas fa-key"></i>
+      <h3>Password Recovery</h3>
+    </div>
+
+    <div class="service-box" data-service="IT Support" tabindex="0" role="button">
+      <i class="fas fa-headset"></i>
+      <h3>IT Support</h3>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <h3>Contact Us</h3>
+    <p>
+      <i class="fab fa-whatsapp"></i>
+      <a href="https://wa.me/2347036982566">+234 703 698 2566</a>
+    </p>
+    <p>
+      <i class="fab fa-tiktok"></i>
+      <a href="https://www.tiktok.com/@chartechglobal">@chartechglobal</a>
+    </p>
+  </div>
+
+  <div class="footer-right">
+    <p>Scan Me</p>
+    <img src="scan.png" alt="QR Code">
+  </div>
+</footer>
+
+<!-- Service modal -->
+<div class="modal-overlay" id="serviceModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" aria-label="Close">&times;</button>
+    <h3 id="modalTitle">Service</h3>
+    <div class="modal-body">
+      <div class="modal-content" id="modalContent">
+        <!-- service-specific content will be injected here -->
+        <div class="service-qr">
+          <img src="scan.png" alt="QR Code" class="modal-qr">
+          <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566" id="modalPhoneLink">+234 703 698 2566</a></p>
+        </div>
+      </div>
+
+      <!-- IT Support form (hidden by default) -->
+      <form id="itSupportForm" class="contact-form" novalidate style="display:none;">
+        <input type="hidden" name="service" id="formService" value="">
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required>
+        </div>
+
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="4" required></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-send">Send</button>
+        </div>
+
+        <p id="formStatus" class="form-status" aria-live="polite"></p>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toggle dropdowns on click
+  document.addEventListener('click', function (e) {
+    const topLink = e.target.closest('.nav-menu > li > a');
+    if (topLink) {
+      // prevent default for top-level anchors that only act as toggles
+      const parentLi = topLink.parentElement;
+      // If the link's href is just '#' or its parent contains a .dropdown, toggle
+      const dropdown = parentLi.querySelector('.dropdown');
+      if (dropdown) {
+        e.preventDefault();
+        const isOpen = parentLi.classList.contains('show');
+        // Close any other open dropdowns
+        document.querySelectorAll('.nav-menu li.show').forEach(li => {
+          if (li !== parentLi) {
+            li.classList.remove('show');
+            li.querySelector('a')?.setAttribute('aria-expanded', 'false');
+          }
+        });
+        // Toggle this one
+        if (!isOpen) {
+          parentLi.classList.add('show');
+          topLink.setAttribute('aria-expanded', 'true');
+        } else {
+          parentLi.classList.remove('show');
+          topLink.setAttribute('aria-expanded', 'false');
+        }
+      }
+    } else {
+      // Clicked outside the menu — close all dropdowns
+      if (!e.target.closest('.nav-menu')) {
+        document.querySelectorAll('.nav-menu li.show').forEach(li => {
+          li.classList.remove('show');
+          li.querySelector('a')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+    }
+  });
+
+  // Modal handling - open QR + phone for a service (supports IT Support form)
+  const modalOverlay = document.getElementById('serviceModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalPhoneLink = document.getElementById('modalPhoneLink');
+  const itForm = document.getElementById('itSupportForm');
+  const formService = document.getElementById('formService');
+  const formStatus = document.getElementById('formStatus');
+
+  function openModal(serviceName) {
+    modalTitle.textContent = serviceName;
+    formService.value = serviceName;
+
+    // Prepare content area
+    const modalContent = document.getElementById('modalContent');
+    itForm.style.display = 'none';
+
+    if (serviceName === 'IT Support') {
+      // Show contact form for IT Support
+      itForm.style.display = 'block';
+      // hide generic content
+      modalContent.style.display = 'none';
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      // focus first field
+      setTimeout(() => itForm.querySelector('#name')?.focus(), 10);
+      return;
+    }
+
+    // For IT Consultancy, show target markets + QR
+    if (serviceName === 'IT Consultancy') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="it-consult">
+          <h4>IT Consultancy - Who We Serve</h4>
+          <ul>
+            <li>Small and medium businesses</li>
+            <li>Retail stores, hotels, fuel stations</li>
+            <li>Schools and training centers</li>
+            <li>Startups and entrepreneurs</li>
+            <li>Corporate organizations</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For Networking Services, show full list + QR and phone
+    if (serviceName === 'Networking Services') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="networking">
+          <h4>Our Networking Services</h4>
+          <ul>
+            <li><strong>Network Design &amp; Planning</strong><br>We assess your business needs and design efficient network architectures tailored to your environment.</li>
+            <li><strong>LAN &amp; WAN Setup</strong><br>Installation and configuration of structured cabling, switches, routers, and enterprise-grade networking equipment.</li>
+            <li><strong>Wireless Network (Wi-Fi) Solutions</strong><br>Secure and optimized Wi-Fi networks for offices, retail stores, hotels, and large facilities.</li>
+            <li><strong>Network Security Implementation</strong><br>Firewalls, access control, segmentation, and monitoring to protect your network from threats.</li>
+            <li><strong>Server &amp; Network Integration</strong><br>Seamless connection of servers, POS systems, ERP, CCTV, and business applications.</li>
+            <li><strong>Network Optimization &amp; Troubleshooting</strong><br>Performance tuning, fault diagnosis, and resolution to minimize downtime.</li>
+            <li><strong>Maintenance &amp; Support</strong><br>Ongoing monitoring, updates, and technical support to ensure network stability.</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For ERP Enterprise Software, show how it works + steps + benefits + QR
+    if (serviceName === 'ERP Enterprise Software') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="erp">
+          <h4>ERP Enterprise Software – How It Works</h4>
+          <p>ERP (Enterprise Resource Planning) is a centralized system that integrates all core business operations into one secure platform. Instead of using separate systems for each department, ERP connects everything in real time, improving efficiency, accuracy, and decision-making.</p>
+
+          <h5>How ERP Works – Step by Step</h5>
+
+          <h6>Centralized Database</h6>
+          <p>All business data is stored in a single, secure database so every department uses accurate and up-to-date information.</p>
+
+          <h6>Integrated Business Modules</h6>
+          <p>Each department uses its own module, all connected within the same system:</p>
+          <ul>
+            <li>Finance &amp; Accounting</li>
+            <li>Inventory &amp; Stock Management</li>
+            <li>Sales &amp; POS</li>
+            <li>Human Resources &amp; Payroll</li>
+            <li>Procurement &amp; Vendor Management</li>
+            <li>Reporting &amp; Analytics</li>
+          </ul>
+
+          <h6>Real-Time Data Flow</h6>
+          <p>When data is entered in one module, it automatically updates all related modules. Example: a sales transaction updates inventory, accounting, and reports instantly.</p>
+
+          <h6>Process Automation</h6>
+          <p>ERP automates repetitive tasks such as invoicing, stock updates, payroll calculations, and approvals to reduce manual errors.</p>
+
+          <h6>Role-Based Access Control</h6>
+          <p>Users only see what they are authorized to access, improving security and accountability.</p>
+
+          <h6>Reporting &amp; Insights</h6>
+          <p>ERP generates real-time reports and dashboards that help management track performance and make informed decisions.</p>
+
+          <h5>Benefits for Businesses</h5>
+          <ul>
+            <li>Improved operational efficiency</li>
+            <li>Better data accuracy and transparency</li>
+            <li>Stronger control over business processes</li>
+            <li>Scalable as the business grows</li>
+            <li>Reduced operational costs</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For CCTV Installation, show services + QR and phone
+    if (serviceName === 'CCTV Installation') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="cctv">
+          <h4>CCTV Installation Services – Securing Your Assets</h4>
+          <p>At CHARTECH GLOBAL, we provide professional CCTV installation services to safeguard your business, home, or facility. Our solutions give you complete visibility, control, and peace of mind.</p>
+
+          <h5>What We Do</h5>
+          <ul>
+            <li><strong>PTZ Cameras</strong> – Pan, tilt, and zoom cameras for wide-area coverage and flexible monitoring.</li>
+            <li><strong>Solar-Powered Cameras</strong> – Eco-friendly, off-grid surveillance for remote locations.</li>
+            <li><strong>NVR (Network Video Recorder) Systems</strong> – Modern IP-based recording with remote access.</li>
+            <li><strong>DVR (Digital Video Recorder) Systems</strong> – Reliable recording for analog cameras.</li>
+            <li><strong>Spy &amp; Hidden Cameras</strong> – Discreet surveillance to monitor sensitive areas.</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For Quality Laptops & Desktops, show offerings + QR and phone
+    if (serviceName === 'Quality Laptops & Desktops') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="devices">
+          <h4>Quality Laptops &amp; Desktops - What We Offer</h4>
+          <ul>
+            <li><strong>Wide Range of Devices</strong> – Laptops, desktops, and accessories for personal, office, and enterprise use.</li>
+            <li><strong>Quality Assurance</strong> – All devices undergo thorough testing before delivery.</li>
+            <li><strong>Custom Configuration</strong> – Devices can be configured to your specifications for software and performance.</li>
+            <li><strong>Fast Delivery</strong> – Reliable sourcing and timely supply to meet your business deadlines.</li>
+            <li><strong>After-Sales Support</strong> – Ongoing technical support to ensure smooth operation.</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For POS Machines, show offerings + QR and phone
+    if (serviceName === 'POS Machines') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="pos-machines">
+          <h4>POS Machines – Tailored Solutions for Your Business</h4>
+          <p>At CHARTECH GLOBAL, we source and supply high-quality POS machines that fit your business needs. Whether for retail, restaurants, hotels, or fuel stations, we provide reliable, all-in-one solutions that simplify transactions and improve efficiency.</p>
+
+          <h5>What We Offer</h5>
+          <ul>
+            <li><strong>All-in-One POS Terminals</strong> – Modern, integrated machines that handle sales, inventory, and reporting.</li>
+            <li><strong>Printers &amp; Accessories</strong> – High-quality receipt printers, cash drawers, and peripherals.</li>
+            <li><strong>Custom Recommendations</strong> – We assess your business type to suggest the best POS solution.</li>
+            <li><strong>Installation &amp; Configuration</strong> – Fully set up and ready for use in your business environment.</li>
+            <li><strong>Ongoing Support</strong> – Maintenance, troubleshooting, and updates for smooth operations.</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For Password Recovery, show services + QR and phone
+    if (serviceName === 'Password Recovery') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="password-recovery">
+          <h4>Data & Password Recovery Services</h4>
+          <p>At CHARTECH GLOBAL, we help you recover lost data and regain access to your systems using advanced recovery tools. Whether you’ve accidentally deleted important files or forgotten your Windows or application passwords, our solutions ensure your data remains secure and accessible.</p>
+
+          <h5>What We Do</h5>
+          <ul>
+            <li><strong>Password Recovery</strong> – Recover Windows, application, or system passwords quickly and securely.</li>
+            <li><strong>Data Recovery</strong> – Restore deleted documents, images, videos, and other files using advanced tools.</li>
+            <li><strong>File Retrieval</strong> – Even files removed from the recycle bin can often be restored.</li>
+            <li><strong>System Restoration</strong> – Recover lost files or system settings after formatting or corruption.</li>
+            <li><strong>Professional Support</strong> – Safe handling of sensitive data with confidentiality.</li>
+          </ul>
+
+          <h5>Why Choose CTech Global</h5>
+          <ul>
+            <li>Expert use of industry-standard recovery tools</li>
+            <li>High success rate of data and password recovery</li>
+            <li>Secure and confidential handling of files and credentials</li>
+            <li>Fast and reliable service to minimize downtime</li>
+          </ul>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // For Point of Sale Software, show FAQ content + QR and phone
+    if (serviceName === 'Point of Sale Software') {
+      modalContent.style.display = '';
+      modalContent.innerHTML = `
+        <div class="faq">
+          <h4>Point of Sale Software - FAQ</h4>
+          <ol>
+            <li><strong>What system requirements needed to run your programs?</strong></li>
+            <li><strong>Can I run the programs on a Local Area Network?</strong></li>
+            <li><strong>What optional hardware can I use with Retailman POS?</strong></li>
+            <li><strong>How many Stock items can the programs handle?</strong></li>
+            <li><strong>How do I contact you in case I need support?</strong></li>
+            <li><strong>What do I get with my purchase?</strong></li>
+            <li><strong>Does the program license expire?</strong></li>
+          </ol>
+
+          <h5>Answers</h5>
+
+          <h6>1 - What system requirements needed to run the programs?</h6>
+          <p>Our software runs on any Windows 32 or 64 bit machines with the following specifications:<br>
+          - Windows 98 or higher (including Windows Servers)<br>
+          - 25MB of free disk space<br>
+          - Pentium 3 or higher<br>
+          - VGA screen with a minimum resolution of 800x600 (more is better)</p>
+
+          <h6>2 - Can I run the software on a Local Area Network?</h6>
+          <p>Yes, but you must get the multi-user version with any number of multi-user licenses from 2 to 99 users.
+          The demonstration copy supports up to 99 multi-users and is fully functional.
+          Our software installs on one system and you create shortcuts on networked stations pointing to the installed system.
+          You may need to register certain files when running from a network station; use the provided Regdll tool and run as administrator on the network station.</p>
+
+          <h6>3 - What optional hardware can I use with Retailman POS?</h6>
+          <p>Retailman accepts a number of hardware options including Touch Screens, Barcode scanners, POS printers, Cash Drawers, Electronic Scales, Credit Card Readers, Client Displays and more.</p>
+
+          <h6>4 - How many Stock items, clients and suppliers can the software handle?</h6>
+          <p>Our software can store hundreds of thousands of items, clients and suppliers with ease and can store millions of transactions per year. The only practical limit is disk space.</p>
+
+          <h6>5 - What do I get with my purchase?</h6>
+          <p>Your purchase entitles you to one year of free email support and one year of free upgrades. Optional yearly Gold Support is available.</p>
+
+          <h6>6 - How do I get more help?</h6>
+          <p>Use the on-line help in the program (press F1) or email us for detailed assistance.</p>
+
+          <h6>7 - Does the program license expire?</h6>
+          <p>Full product keys issued on purchase do not expire. We may issue a temporary key initially until payment clears; a permanent key is then provided.</p>
+
+          <div class="faq-contact">
+            <p><strong>Contact & QR</strong></p>
+            <img src="scan.png" alt="QR Code" style="width:120px; display:block; margin:8px 0;">
+            <p class="modal-phone"><i class="fab fa-whatsapp"></i> <a href="https://wa.me/2347036982566">+234 703 698 2566</a></p>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.classList.add('show');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    // Default: show QR & phone (other services)
+    modalContent.style.display = '';
+    modalContent.innerHTML = document.querySelector('.service-qr')?.outerHTML || '';
+    modalPhoneLink.href = 'https://wa.me/2347036982566';
+    modalOverlay.classList.add('show');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('show');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    // reset form status and content when closing
+    formStatus.textContent = '';
+    try { itForm.reset(); } catch (err) {}
+    itForm.style.display = 'none';
+    const qr = document.querySelector('.service-qr'); if (qr) qr.style.display = '';
+  }
+
+  // Wire dropdown items
+  document.querySelectorAll('.nav-menu .dropdown li a[data-service]').forEach(a => {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      const name = this.getAttribute('data-service') || this.textContent.trim();
+      openModal(name);
+      document.querySelectorAll('.nav-menu li.show').forEach(li => li.classList.remove('show'));
+    });
+  });
+
+  // Wire service boxes
+  document.querySelectorAll('.service-box[data-service]').forEach(box => {
+    box.addEventListener('click', function () {
+      openModal(this.getAttribute('data-service'));
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal(this.getAttribute('data-service'));
+      }
+    });
+  });
+
+  // Close modal on overlay click or close button
+  modalOverlay.addEventListener('click', function (e) {
+    if (e.target === modalOverlay || e.target.classList.contains('modal-close')) {
+      closeModal();
+    }
+  });
+
+  // Close on Escape (also keep dropdown closing behavior)
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.nav-menu li.show').forEach(li => {
+        li.classList.remove('show');
+        li.querySelector('a')?.setAttribute('aria-expanded', 'false');
+      });
+      closeModal();
+    }
+  });
+
+  // Handle IT Support form submission (opens user's email client)
+  if (itForm) {
+    itForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      formStatus.textContent = '';
+      const name = this.name.value.trim();
+      const phone = this.phone.value.trim();
+      const email = this.email.value.trim();
+      const message = this.message.value.trim();
+      if (!name || !phone || !email || !message) {
+        formStatus.textContent = 'Please fill in all fields.';
+        formStatus.style.color = 'crimson';
+        return;
+      }
+      const subject = encodeURIComponent(`${formService.value} request from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nEmail: ${email}\n\nMessage:\n${message}`);
+      const mailto = `mailto:info@chartechglobal.com?subject=${subject}&body=${body}`;
+      window.location.href = mailto;
+      formStatus.textContent = 'Opening your email client...';
+      formStatus.style.color = '#007700';
+      setTimeout(() => closeModal(), 1400);
+    });
+  }
+
+  // Initialize aria-expanded on top-level links
+  document.querySelectorAll('.nav-menu > li > a').forEach(a => a.setAttribute('aria-expanded', 'false'));
+</script>
+
+</body>
+</html>
